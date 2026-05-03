@@ -1,36 +1,55 @@
 
 package com.mycompany.subordinates;
 
+import java.io.*;
 import java.util.*;
 
 public class Subordinates { 
-    static List<Integer>[] tree;
-    static int[] subordinates;
-    
-    static void dfs(int node) {
-        subordinates[node] = 0;
+    public static void main(String[] args) throws Exception {
+        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+        int n = Integer.parseInt(br.readLine());
         
-    for (int child : tree[node]) {
-            dfs(child);
-            subordinates[node] += 1 + subordinates[child];
-        }
-    }
-    public static void main(String[] args) {
-        Scanner sc = new Scanner(System.in);
-            
-        int n = sc.nextInt();
+        int[] parent = new int[n + 1];
+        int[] childCount = new int[n + 1];
+        int[] sub = new int[n + 1];
         
-        tree = new ArrayList[n + 1];
-        subordinates = new int[n + 1];
-        
-        for (int i = 1; i <= n; i++)
-            tree[i] = new ArrayList<>();
-        
+        StringTokenizer st = new StringTokenizer(br.readLine());
+
+        // Leer padres
         for (int i = 2; i <= n; i++) {
-            int boss = sc.nextInt();
-            tree[boss].add(i);
+            parent[i] = Integer.parseInt(st.nextToken());
+            childCount[parent[i]]++; // contar hijos
         }
         
-         dfs(1); // root
+            // Cola para nodos listos (hojas)
+        Deque<Integer> queue = new ArrayDeque<>();
+        
+        // Inicializar con hojas
+        for (int i = 1; i <= n; i++) {
+            if (childCount[i] == 0) {
+                queue.add(i);
+            }
+        }
+         // Procesamiento tipo topológico
+        while (!queue.isEmpty()) {
+            int u = queue.poll();
+            
+             int p = parent[u];
+            if (p != 0) { // 1 no tiene padre
+                sub[p] += 1 + sub[u];
+                childCount[p]--;
+                
+                if (childCount[p] == 0) {
+                    queue.add(p);
+                }
+            }
+            // Output
+        StringBuilder out = new StringBuilder();
+        for (int i = 1; i <= n; i++) {
+            out.append(sub[i]).append(" ");
+        }
+        System.out.println(out);
     }
-}
+  }
+ }
+
